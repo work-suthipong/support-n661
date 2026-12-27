@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ระบบสาขา N661</title>
+<meta name="theme-color" content="#F2A33A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ระบบสาขา N661">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff}
+iframe{position:fixed;left:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0}
+</style>
+</head>
+<body>
+<iframe id="app" title="ระบบสาขา N661" allow="clipboard-read; clipboard-write; camera; microphone; fullscreen; autoplay; web-share"></iframe>
+<script>
+/* Holds the "remember me" key for the branch system. Safari forgets storage
+   inside the embedded Google page, but keeps it here. No password is stored. */
+(function () {
+  "use strict";
+  var APP = "https://script.google.com/macros/s/AKfycbz-Pw5EsUXIthTqNBDACMao2QnFDrDsjnSFXpkFobB0fXu1XHhHFbpP8Rj_nvAr8VJZ/exec";
+  var STORE = "n661-login";
+  var frame = document.getElementById("app");
+
+  // The app sits a few frames deep inside our iframe (Google's sandbox).
+  function fromApp(e) {
+    var host;
+    try { host = new URL(e.origin).hostname; } catch (x) { return false; }
+    if (!/\.googleusercontent\.com$/.test(host)) return false;
+    var w = e.source;
+    for (var i = 0; w && i < 6; i++) {
+      if (w === frame.contentWindow) return true;
+      if (w === w.parent) break;
+      w = w.parent;
+    }
+    return false;
+  }
+  function read() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (x) { return null; } }
+
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || typeof d.type !== "string" || d.type.indexOf("ptk-") !== 0 || !fromApp(e)) return;
+    try {
+      if (d.type === "ptk-ready") {
+        var s = read();
+        if (s && s.key && s.user) e.source.postMessage({ type: "ptk-key", key: s.key, user: s.user }, e.origin);
+      } else if (d.type === "ptk-save" && d.key && d.user) {
+        localStorage.setItem(STORE, JSON.stringify({ key: String(d.key), user: String(d.user) }));
+      } else if (d.type === "ptk-forget") {
+        localStorage.removeItem(STORE);
+      }
+    } catch (x) { /* storage unavailable: the person signs in by hand */ }
+  });
+  frame.src = APP;
+})();
+</script>
+</body>
+</html>
